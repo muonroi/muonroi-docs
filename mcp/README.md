@@ -73,3 +73,24 @@ Add to `~/.claude/claude_desktop_config.json` (or equivalent MCP config):
 npm test
 # node:test runner — no extra dependencies
 ```
+
+### Hosted docs ranking
+
+For Qwen/Qwen3-Embedding-0.6B, `docs_search` retrieves 16 cosine candidates
+(or the requested count up to 20 if larger) and reranks them using the local
+QKV checkpoint. The score is the sigmoid of the candidate logit relative
+to the null logit. Use it for ordering within a response. It is not a
+calibrated probability. Explicit searches retain results even when the
+null score is high. Tool names and the five response fields are unchanged.
+
+The ranker uses one embedding request and one Qdrant query. A missing model,
+incompatible embedding or invalid candidate vector preserves dense ordering
+and its original cosine scores. Set `DOCS_RANKER=cosine` and restart to disable
+reranking. The other tools continue using their existing paths. Check
+`[docs-rank]` on stderr for mode, model revision, candidate count, top
+change and compute time. Do not log requests or vectors.
+
+The model artifact contains only the learned parameters and a fixed random
+projection. Verify replacements against the PyTorch reference using
+`experiments/docs-qkv/export.py` in the sibling Experience Engine checkout.
+Update the pinned SHA-256 in `src/qkv.js` when replacing the artifact.

@@ -162,7 +162,7 @@ async function ensureCollection(dim) {
 /**
  * search(query, topK) → Array<{ docId, score, title, excerpt, source }>
  */
-async function search(query, topK = 5) {
+async function search(query, topK = 5, { docsRanking = false } = {}) {
   // Thin-client: search is not implemented here; MCP server must delegate to VPS.
   // For now we throw a clear error so callers (docs_search tool) surface actionable guidance.
   if (isThinClient()) {
@@ -176,21 +176,44 @@ async function search(query, topK = 5) {
   if (!vector) throw new Error('Embedding failed — check embed provider config');
 
   const base = qdrantBase();
+  const active = docsRanking && process.env.DOCS_RANKER !== 'cosine';
+  let model;
+  if (active) {
+    try {
+      const candidate = require('./qkv');
+      const encoder = cfg().embedModel || process.env.EXPERIENCE_EMBED_MODEL;
+      if (encoder === candidate.encoder && vector.length === 1024) model = candidate;
+    } catch { /* An incomplete install can still serve dense search. */ }
+  }
   const res = await fetch(`${base}/collections/${COLLECTION}/points/query`, {
     method: 'POST',
     headers: qdrantHeaders(),
-    body: JSON.stringify({ query: vector, limit: topK, with_payload: true }),
+    body: JSON.stringify({
+      query: vector, limit: model ? Math.max(topK, 16) : topK, with_payload: true,
+      ...(model ? { with_vector: true } : {}),
+    }),
     signal: AbortSignal.timeout(10000),
   });
 
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Qdrant query failed: ${res.status} ${body.slice(0, 200)}`);
-  }
-
+  if (!res.ok) throw new Error(`Qdrant query failed: ${res.status}`);
   const data = await res.json();
-  const points = data.result?.points ?? [];
-
+  let points = data.result?.points ?? [];
+  if (active && points.length) {
+    const start = process.hrtime.bigint();
+    const original = points;
+    let mode = 'fallback-model';
+    if (model) {
+      try {
+        points = model.rerank(query, vector, original);
+        mode = 'qkv';
+      } catch { mode = 'fallback-payload'; }
+    }
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    // Aggregate diagnostics only. Never log the prompt, vectors, IDs or text.
+    console.error('[docs-rank]', JSON.stringify({ mode, model: model?.revision.slice(0, 12),
+      pool: original.length, changed: points[0].id !== original[0].id, ms: Number(ms.toFixed(3)) }));
+  }
+  points = points.slice(0, topK);
   return points.map((p) => ({
     docId: String(p.id),
     score: p.score ?? 0,
