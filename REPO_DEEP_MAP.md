@@ -138,7 +138,7 @@ docs/
 
 ---
 
-## 04-operations/ (13 files)
+## 04-operations/ (14 files)
 
 | File | Title | Key Content |
 |------|-------|-------------|
@@ -155,10 +155,11 @@ docs/
 | secret-management.md | Secret Management | |
 | migration-scripts.md | Migration Scripts | |
 | troubleshooting-guide.md | Troubleshooting | |
+| storyflow-runtime-upgrade.md | StoryFlow Runtime Upgrade | .NET 10, dependency audit, canary/rollback and bounded Docker logging |
 
 ---
 
-## 05-reference/ (7 files + packages/ subdirectory)
+## 05-reference/ (8 files + packages/ subdirectory)
 
 | File | Title |
 |------|-------|
@@ -169,6 +170,7 @@ docs/
 | decision-table-api.md | DT REST endpoints |
 | rule-flow-contract-api.md | Flow input/output contracts |
 | roslyn-analyzers.md | MBB001-MBB007 |
+| storyflow-health-endpoints.md | StoryFlow readiness/liveness and maintenance telemetry attribution |
 
 ### packages/ (12 files) — **Per-package deep-dive docs**
 
