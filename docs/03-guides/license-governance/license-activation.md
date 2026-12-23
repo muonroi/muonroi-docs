@@ -266,6 +266,33 @@ The runtime loads the proof from disk on startup:
 
 ---
 
+## Containers (Docker / Kubernetes)
+
+`MachineAndProject` derives the fingerprint from the host name, OS description and processor count. In a
+container the host name is the container id (Docker) or the pod name (Kubernetes), so it changes every time
+the container is recreated. The stored proof then reads as issued for another machine: the app runs on the
+Free tier, re-activates in the background (online mode) and needs a restart, and every new fingerprint takes
+another activation seat.
+
+Use `ProjectOnly` for containerized apps:
+
+```json
+{
+  "LicenseConfigs": {
+    "FingerprintScope": "ProjectOnly",
+    "ProjectSeed": "acme-orders-api",
+    "FingerprintSalt": "<secret salt>"
+  }
+}
+```
+
+The runtime logs a warning at startup when it detects a container (`DOTNET_RUNNING_IN_CONTAINER=true`) with
+`MachineAndProject`. Seats left behind by old fingerprints are freed by the license server after
+`SeatInactivityDays`, or by an admin (see the license server admin guide, "Activation seats").
+
+
+---
+
 ## HMAC Chain Verification
 
 Each heartbeat updates the HMAC chain to prevent tampering and detect revocation.

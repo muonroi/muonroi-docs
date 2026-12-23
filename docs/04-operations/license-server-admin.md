@@ -56,6 +56,7 @@ The service currently reads the following keys.
 | `RevocationRefreshMinutes` | No | Refresh interval for revocation snapshot cache |
 | `LicenseServerUrl` | Recommended | Base URL returned or used in operational tooling |
 | `RevocationGraceHours` | Optional | Used by heartbeat service when a license was revoked |
+| `SeatInactivityDays` | No (default `7`) | A seat with no activation or heartbeat for this many days is freed when a new machine needs one. `0` disables it |
 
 ### Platform variables
 
@@ -322,6 +323,59 @@ There are two operational modes to reason about:
 - heartbeat-enabled clients can receive revocation status immediately, then degrade after a grace window
 
 The heartbeat service currently uses `LicenseServer:RevocationGraceHours` or falls back to `24`.
+
+## Activation seats
+
+Every distinct `(machineFingerprint, environment)` that activates a license takes one seat, up to the
+license's `MaxActivations`. Re-activating the same fingerprint reuses its seat.
+
+Seats are freed in three ways:
+
+- **Idle seats** — when a new machine needs a seat and the license is full, the server first frees seats
+  with neither an activation nor a heartbeat for `SeatInactivityDays` (default 7). Online clients
+  heartbeat every 4 hours, so a live machine never loses its seat this way.
+- **Admin release** — free seats by hand, for example after moving a deployment to new hosts.
+- **Reclaim** — a released machine whose heartbeat arrives while the license still has a free seat takes
+  its seat back. Once another machine holds the seat, its heartbeat is rejected
+  (`Activation seat was released and the license has no free seat.`) and it degrades after the grace window.
+
+List the seats of a license (Admin or Operator):
+
+```http
+GET /api/v1/keys/{licenseKey}/activations
+```
+
+```json
+{
+  "licenseKey": "MRR-...",
+  "maxActivations": 5,
+  "activeSeats": 2,
+  "activations": [
+    { "machineFingerprint": "3F2A...", "environment": "production", "activatedAt": "...", "lastHeartbeatAt": "...", "isActive": true }
+  ]
+}
+```
+
+Release seats (Admin). Both filters are optional; with neither, every active seat of the license is freed:
+
+```http
+POST /api/v1/keys/{licenseKey}/activations/release
+```
+
+```json
+{
+  "machineFingerprint": "3F2A...",
+  "environment": "production"
+}
+```
+
+The response carries the number of released seats: `{ "licenseKey": "MRR-...", "released": 1 }`.
+
+:::warning Containers
+With the default `FingerprintScope: MachineAndProject` the fingerprint includes the host name, which is the
+container id in Docker and the pod name in Kubernetes. Every recreated container then has a new fingerprint,
+needs a new activation and takes a new seat. Use `FingerprintScope: ProjectOnly` for containerized apps.
+:::
 
 ## Assembly whitelist management
 
