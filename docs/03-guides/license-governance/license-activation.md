@@ -33,7 +33,7 @@ License activation converts a license key into a signed **ActivationProof** cont
 | `/api/v1/keys/revoke` | POST | Admin | Revoke an existing key |
 | `/health` | GET | Public | Health check |
 
-**Base URL:** `https://license.truyentm.xyz`
+**Base URL:** `https://license.muonroi.com`
 
 ---
 
@@ -72,7 +72,7 @@ sequenceDiagram
     "ActivationProofPath": "licenses/activation_proof.json",
     "FallbackToOnlineActivation": true,
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24,
@@ -88,7 +88,7 @@ sequenceDiagram
 | `LicenseFilePath` | string | `licenses/license.key` | Path to license key file |
 | `ActivationProofPath` | string | `licenses/activation_proof.json` | Path to store proof |
 | `FallbackToOnlineActivation` | bool | `true` | Retry online if offline fails |
-| `Online.Endpoint` | string | `https://license.truyentm.xyz` | License server URL |
+| `Online.Endpoint` | string | `https://license.muonroi.com` | License server URL |
 | `Online.EnableHeartbeat` | bool | `true` | Enable periodic heartbeat |
 | `Online.HeartbeatIntervalMinutes` | int | `240` | Heartbeat interval (4h) |
 | `Online.RevocationGraceHours` | int | `24` | Grace period after revocation |
@@ -123,7 +123,7 @@ On startup, `LicenseActivator` will:
 **Example Activation Request:**
 
 ```bash
-curl -X POST https://license.truyentm.xyz/api/v1/activate \
+curl -X POST https://license.muonroi.com/api/v1/activate \
   -H "Content-Type: application/json" \
   -d '{
     "licenseKey": "MRR-YWJjZGVmZ2hpamtsbW5vcA==",
@@ -163,7 +163,7 @@ The heartbeat service runs automatically in the background:
 **Example Heartbeat Request:**
 
 ```bash
-curl -X POST https://license.truyentm.xyz/api/v1/heartbeat \
+curl -X POST https://license.muonroi.com/api/v1/heartbeat \
   -H "Content-Type: application/json" \
   -d '{
     "licenseKey": "MRR-YWJjZGVmZ2hpamtsbW5vcA==",
@@ -226,7 +226,7 @@ sequenceDiagram
 On a machine with internet access:
 
 ```bash
-curl -X POST https://license.truyentm.xyz/api/v1/activate \
+curl -X POST https://license.muonroi.com/api/v1/activate \
   -H "Content-Type: application/json" \
   -d '{
     "licenseKey": "MRR-YWJjZGVmZ2hpamtsbW5vcA==",
@@ -236,6 +236,13 @@ curl -X POST https://license.truyentm.xyz/api/v1/activate \
 ```
 
 Save the response to `activation_proof.json`.
+
+> **The proof is bound to `machineFingerprint`.** The license server signs the fingerprint into the proof
+> (`MachineBoundSignature`), and the runtime rejects the proof unless it equals the target host's runtime
+> fingerprint (`ILicenseFingerprintProvider`). Read the value on the target host itself. With the default
+> `FingerprintScope: MachineAndProject` the proof works only on that host; to ship one proof to a fleet
+> (dev / UAT / prod), set `FingerprintScope: ProjectOnly` so the fingerprint is derived from
+> `ApplicationName`, `ProjectSeed` and `FingerprintSalt` only (see the license capability model guide).
 
 ### Step 3: Transfer Proof to Target Host
 
@@ -256,6 +263,33 @@ The runtime loads the proof from disk on startup:
 5. No network calls made
 
 **No heartbeat service runs in Offline mode.**
+
+---
+
+## Containers (Docker / Kubernetes)
+
+`MachineAndProject` derives the fingerprint from the host name, OS description and processor count. In a
+container the host name is the container id (Docker) or the pod name (Kubernetes), so it changes every time
+the container is recreated. The stored proof then reads as issued for another machine: the app runs on the
+Free tier, re-activates in the background (online mode) and needs a restart, and every new fingerprint takes
+another activation seat.
+
+Use `ProjectOnly` for containerized apps:
+
+```json
+{
+  "LicenseConfigs": {
+    "FingerprintScope": "ProjectOnly",
+    "ProjectSeed": "acme-orders-api",
+    "FingerprintSalt": "<secret salt>"
+  }
+}
+```
+
+The runtime logs a warning at startup when it detects a container (`DOTNET_RUNNING_IN_CONTAINER=true`) with
+`MachineAndProject`. Seats left behind by old fingerprints are freed by the license server after
+`SeatInactivityDays`, or by an admin (see the license server admin guide, "Activation seats").
+
 
 ---
 
@@ -361,7 +395,7 @@ public class MyRuleService(ILicenseGuard guard)
 Check license status programmatically:
 
 ```bash
-curl -X POST https://license.truyentm.xyz/api/v1/validate \
+curl -X POST https://license.muonroi.com/api/v1/validate \
   -H "Content-Type: application/json" \
   -d '{
     "licenseKey": "MRR-YWJjZGVmZ2hpamtsbW5vcA=="

@@ -113,7 +113,7 @@ services.AddMEnterpriseGovernance(configuration);
 
 **Activate your license:**
 ```bash
-curl -X POST https://license.truyentm.xyz/api/v1/activate \
+curl -X POST https://license.muonroi.com/api/v1/activate \
   -H "Content-Type: application/json" \
   -d '{"licenseKey":"MRR-xxxxx","machineFingerprint":"..."}'
 ```

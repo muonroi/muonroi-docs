@@ -394,7 +394,7 @@ All configuration keys can be overridden via environment variables using double-
 ```bash
 docker run \
   -e "LicenseConfigs__Mode=Online" \
-  -e "LicenseConfigs__Online__Endpoint=https://license.truyentm.xyz" \
+  -e "LicenseConfigs__Online__Endpoint=https://license.muonroi.com" \
   -e "ControlPlaneAuth__SigningKey=your-production-key" \
   -e "CacheConfigs__Redis__ConnectionString=redis:6379" \
   muonroi-app:latest
@@ -403,7 +403,7 @@ docker run \
 **Example (Linux Bash):**
 ```bash
 export LicenseConfigs__Mode="Online"
-export LicenseConfigs__Online__Endpoint="https://license.truyentm.xyz"
+export LicenseConfigs__Online__Endpoint="https://license.muonroi.com"
 export ControlPlaneAuth__SigningKey="your-production-key"
 dotnet MyApp.dll
 ```
@@ -435,7 +435,7 @@ Minimal production-ready appsettings.json with all major sections:
     "ActivationProofPath": "licenses/activation_proof.json",
     "FallbackToOnlineActivation": true,
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24,

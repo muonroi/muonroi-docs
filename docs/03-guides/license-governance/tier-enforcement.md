@@ -76,7 +76,7 @@ services.AddMEnterpriseGovernance(configuration);
     "EnableAntiTampering": true,
     "FailMode": "Hard",
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24,
@@ -477,7 +477,7 @@ All enforcement events are logged with prefixes:
 ### Heartbeat failing
 
 - Verify endpoint: `LicenseConfigs.Online.Endpoint` is reachable
-- Check network: Firewall, proxy, VPN blocking `license.truyentm.xyz`
+- Check network: Firewall, proxy, VPN blocking `license.muonroi.com`
 - Verify license key: Not revoked or expired
 - Increase timeout: `LicenseConfigs.Online.TimeoutSeconds`
 - Check grace period: Grace period still active? Check logs for timestamp

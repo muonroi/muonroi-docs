@@ -104,3 +104,13 @@ You **MUST** add or update documentation here whenever:
 - Code samples must use Muonroi wrappers (`IMDateTimeService`, `IMJsonSerializeService`, etc.) — never raw framework primitives.
 - Cross-link related guides and API references using relative Markdown links.
 - Branch: **`main`** — commit doc-only changes directly to `main`.
+
+## 4. Backups, Secrets and Key Material (pointer only)
+
+Off-site backups of the license server (database, server secrets) and of the signing key material (license root key,
+strong-name key) are kept **encrypted** in Cloudflare R2. The runbook, covering what is backed up, where it is stored,
+the schedule, how to trace a run and how to restore, lives in the **private** repo:
+
+- `muonroi-license-server/ops/backup/README.md` (section "Current deployment" first)
+
+This repo and docs.muonroi.com are public: never copy bucket names, hosts, paths, key ids or credentials here.

@@ -46,7 +46,7 @@ Add database connections and license configuration to your app settings:
     "ActivationProofPath": "licenses/activation_proof.json",
     "FallbackToOnlineActivation": true,
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24,
@@ -218,7 +218,7 @@ See [Multi-Tenant Guide](../03-guides/multi-tenancy/multi-tenant-guide.md) for d
 
 ### License activation fails
 - Verify `licenses/license.key` exists and contains valid `MRR-` key
-- Check network connectivity to `https://license.truyentm.xyz`
+- Check network connectivity to `https://license.muonroi.com`
 - Review activation logs in `licenses/activation_proof.json` for error details
 - See [License Troubleshooting](../04-operations/troubleshooting-guide.md)
 

@@ -339,7 +339,7 @@ guard.HasFeature("anything")      // true
     "EnableChain": true,
     "FailMode": "Hard",
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24,

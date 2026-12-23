@@ -215,7 +215,7 @@ public class LicenseConfigs
 
 public class OnlineConfig
 {
-    public string Endpoint { get; set; } = "https://license.truyentm.xyz";
+    public string Endpoint { get; set; } = "https://license.muonroi.com";
     public bool EnableHeartbeat { get; set; } = true;
     public int HeartbeatIntervalMinutes { get; set; } = 240;  // 4 hours
     public int RevocationGraceHours { get; set; } = 24;
@@ -413,7 +413,7 @@ services.AddMEnterpriseGovernance(configuration);
     "EnableChain": true,
     "FailMode": "Hard",
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24,
