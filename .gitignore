@@ -21,7 +21,6 @@ desktop.ini
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-package-lock.json
 
 # Muonroi Tool Flow
 .muonroi-flow/
