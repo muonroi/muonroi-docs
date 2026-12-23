@@ -292,7 +292,7 @@ Rotating secrets requires coordination between the secret store, application con
 
 1. **Generate new license key** on License Server
    ```bash
-   curl -X POST https://license.truyentm.xyz/api/v1/keys/generate \
+   curl -X POST https://license.muonroi.com/api/v1/keys/generate \
      -H "X-Admin-Api-Key: ${LICENSE_ADMIN_KEY}" \
      -H "Content-Type: application/json" \
      -d '{
@@ -319,7 +319,7 @@ Rotating secrets requires coordination between the secret store, application con
 
 5. **Revoke old key** after 30-day grace period
    ```bash
-   curl -X POST https://license.truyentm.xyz/api/v1/keys/revoke \
+   curl -X POST https://license.muonroi.com/api/v1/keys/revoke \
      -H "X-Admin-Api-Key: ${LICENSE_ADMIN_KEY}" \
      -d '{ "licenseKey": "MRR-old-key" }'
    ```

@@ -474,7 +474,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__LicenseDb: "Host=host.docker.internal;Port=5432;Database=muonroi_licenses;Username=muonroi;Password=${POSTGRES_PASSWORD}"
       LicenseServer__AdminApiKey: "${LICENSE_ADMIN_KEY}"
-      LicenseServer__LicenseServerUrl: "https://license.truyentm.xyz"
+      LicenseServer__LicenseServerUrl: "https://license.muonroi.com"
     ports:
       - "127.0.0.1:8081:8080"
 
@@ -787,7 +787,7 @@ spec:
 |----------|---------|---------|
 | `ConnectionStrings__LicenseDb` | License database | `Host=postgres;Database=muonroi_licenses` |
 | `LicenseServer__AdminApiKey` | Admin authentication | (Random 32+ character string) |
-| `LicenseServer__LicenseServerUrl` | Public URL | `https://license.truyentm.xyz` |
+| `LicenseServer__LicenseServerUrl` | Public URL | `https://license.muonroi.com` |
 
 ### Secret Storage
 

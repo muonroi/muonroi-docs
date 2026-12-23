@@ -148,7 +148,7 @@ Hosted at `https://cp.truyentm.xyz` with PostgreSQL backend and Redis caching.
 - Manages revocation, grace periods (24h default), and feature gating
 - Provides admin endpoints for key generation, revocation, and whitelist management
 
-Hosted at `https://license.truyentm.xyz` with PostgreSQL backend.
+Hosted at `https://license.muonroi.com` with PostgreSQL backend.
 
 ---
 
@@ -202,7 +202,7 @@ Registers (in addition to `AddLicenseProtection`):
     "EnableAntiTampering": true,
     "FailMode": "Hard",
     "Online": {
-      "Endpoint": "https://license.truyentm.xyz",
+      "Endpoint": "https://license.muonroi.com",
       "EnableHeartbeat": true,
       "HeartbeatIntervalMinutes": 240,
       "RevocationGraceHours": 24
@@ -271,7 +271,7 @@ Circular dependencies are forbidden at all levels.
 
 ### Activation Flow
 1. Application reads license key from file or env var (`MUONROI_LICENSE_KEY`)
-2. Startup → `LicenseActivator` POSTs to `https://license.truyentm.xyz/api/v1/activate`
+2. Startup → `LicenseActivator` POSTs to `https://license.muonroi.com/api/v1/activate`
 3. License Server verifies key, generates signed activation proof
 4. Proof saved to `licenses/activation_proof.json` for offline verification
 5. Heartbeat background service polls every 4 hours (configurable)
