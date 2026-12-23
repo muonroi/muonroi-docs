@@ -114,3 +114,15 @@ the schedule, how to trace a run and how to restore, lives in the **private** re
 - `muonroi-license-server/ops/backup/README.md` (section "Current deployment" first)
 
 This repo and docs.muonroi.com are public: never copy bucket names, hosts, paths, key ids or credentials here.
+
+## 5. Deploying docs.muonroi.com
+
+- A push to `main` runs the **Deploy Docs** workflow on the self-hosted runner (labels `self-hosted, vps`), which
+  runs `/opt/muonroi/deploy-docs.sh` as the runner user. That file is a copy of `scripts/deploy-docs.sh`: after
+  changing the script, copy it to the host as well.
+- The script fetches `origin/main`, runs `npm ci && npm run build` in a `node:22-bookworm` container, swaps the new
+  build in (the previous one stays as `build.prev` for a manual rollback) and checks
+  `https://docs.muonroi.com/deployed-commit.txt` against the built commit.
+- `package-lock.json` is tracked: dependency changes must update it (`npm install` locally, commit the lock).
+  Without it a fresh install picked a newer webpack that broke the build.
+- Trace a deploy: `gh run list -R muonroi/muonroi-docs -w "Deploy Docs"` and `gh run view <id> --log`.
