@@ -414,13 +414,22 @@ ENTRYPOINT ["dotnet", "Muonroi.LicenseServer.dll"]
 
 ### Current VPS Setup
 
-The live deployment uses Docker Compose with three services: Redis, Control Plane API, and License Server.
+The live deployment runs Redis, the Control Plane API and the License Server as Docker containers bound to
+`127.0.0.1`, behind Apache `httpd` on an AlmaLinux 9 VPS with Cloudflare Origin certificates.
 
-**Location:** `/opt/muonroi/docker-compose.yml`
-**Environment:** Hostinger VPS (72.61.127.154, Debian 12)
-**Reverse Proxy:** Apache2 + Cloudflare SSL
+| Service | Public URL | Host port |
+|---------|------------|-----------|
+| Control Plane API + MCP | `https://control-plane.muonroi.com` | `127.0.0.1:8085` |
+| License Server | `https://license.muonroi.com` | `127.0.0.1:8083` |
+| Redis | internal | `127.0.0.1:6379` |
 
-### docker-compose.yml
+Vhosts live in `/etc/httpd/conf.d/` and proxy to the host ports above; reload with `systemctl reload httpd`.
+Secrets (env files, signing keys) live in `/opt/muonroi/secrets/` with mode `600`.
+
+### Reference docker-compose.yml
+
+The compose file below is a reference template for the three services. The live host currently starts the
+License Server with `docker run` (see [Deployment](#deployment)), not from this file.
 
 ```yaml
 version: '3.8'
@@ -459,7 +468,7 @@ services:
     volumes:
       - ./secrets:/app/secrets:ro
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8085:8080"
 
   # License Server
   license-server:
@@ -476,37 +485,31 @@ services:
       LicenseServer__AdminApiKey: "${LICENSE_ADMIN_KEY}"
       LicenseServer__LicenseServerUrl: "https://license.muonroi.com"
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:8083:8080"
 
 volumes:
   redisdata:
 ```
 
-### Deployment Update Script
+### Deployment
 
-**Location:** `/opt/muonroi/update.sh`
+There is no update script on the current host. The License Server image is built from a `git archive`
+context holding `muonroi-license-server/` and `muonroi-building-block/`, loaded on the host with
+`docker save | gzip | ssh <deploy-user>@<vps-host> docker load`, and started by hand:
 
 ```bash
-#!/bin/bash
-set -e
-
-cd /opt/muonroi
-
-# Pull latest code
-git pull origin develop
-
-# Build and restart services
-docker compose build --no-cache
-docker compose up -d --force-recreate
-
-# Show logs
-docker compose logs -f
+docker run -d --name muonroi-license-server-1 --restart unless-stopped \
+  --env-file /opt/muonroi/secrets/license-server.env \
+  --network muonroi_default --network-alias license-server \
+  --add-host host.docker.internal:host-gateway \
+  -p 127.0.0.1:8083:8080 \
+  -v /opt/muonroi/secrets/ui-license-private.pem:/app/secrets/ui-license-private.pem:ro \
+  -v /opt/muonroi/secrets/license-root-private.pem:/app/secrets/license-root-private.pem:ro \
+  muonroi-license-server:<tag>
 ```
 
-**Usage:**
-```bash
-ssh -i ~/.ssh/muonroi_vps_rsa phila@72.61.127.154 "/opt/muonroi/update.sh"
-```
+Keep the previous container stopped under a `-rollback-<sha>` name until the new one is verified.
+In Production, startup requires `LicenseServer__RootSigningKeyPath`.
 
 ---
 
